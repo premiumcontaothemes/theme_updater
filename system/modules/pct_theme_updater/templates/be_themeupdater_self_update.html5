@@ -1,0 +1,43 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+// Self-update (specification 4.10): the button submits the step form through
+// backend.js like an installation step, but only after the click.
+
+?>
+<h3><?= StringUtil::specialchars($lang['self_update']['headline']) ?></h3>
+<?php if ($this->repair): ?>
+  <p class="tl_error"><?= StringUtil::specialchars(sprintf($lang['self_update']['repair'], (string) $this->currentVersion)) ?></p>
+<?php elseif ($this->outdated): ?>
+  <p class="tl_info"><?= StringUtil::specialchars(sprintf($lang['self_update']['outdated'], (string) $this->currentVersion, (string) $this->requiredVersion)) ?></p>
+<?php else: ?>
+  <p class="tl_confirm"><?= StringUtil::specialchars(sprintf($lang['self_update']['current'], (string) $this->currentVersion)) ?></p>
+<?php endif; ?>
+<?php foreach ((array) $this->errors as $error): ?>
+  <p class="tl_error"><?= StringUtil::specialchars((string) $error) ?></p>
+<?php endforeach; ?>
+<?php if ($this->managerInstallation): ?>
+  <p class="tl_help"><?= StringUtil::specialchars($lang['self_update']['manager_hint']) ?></p>
+<?php elseif (!$this->hasPackage): ?>
+  <p class="tl_error"><?= StringUtil::specialchars($lang['self_update']['no_package']) ?></p>
+<?php elseif ($this->canInstall): ?>
+  <div class="tl_theme_updater_progress" data-theme-updater-progress data-message-network="<?= StringUtil::specialcharsAttribute($lang['progress']['network_error']) ?>" data-message-http="<?= StringUtil::specialcharsAttribute($lang['progress']['http_error']) ?>" data-message-error="<?= StringUtil::specialcharsAttribute($lang['progress']['error_link']) ?>">
+    <p class="tl_info tl_theme_updater_running" data-progress-status hidden><?= StringUtil::specialchars($lang['self_update']['running']) ?></p>
+    <p class="tl_error" data-progress-error hidden></p>
+    <form method="post" action="<?= StringUtil::specialcharsAttribute((string) $this->formUrl) ?>" class="tl_form tl_theme_updater_form" data-ajax-url="<?= StringUtil::specialcharsAttribute((string) $this->ajaxUrl) ?>" data-error-url="<?= StringUtil::specialcharsAttribute((string) $this->errorUrl) ?>">
+      <input type="hidden" name="FORM_SUBMIT" value="<?= StringUtil::specialcharsAttribute((string) $this->stepForm) ?>">
+      <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+      <p class="tl_help"><?= StringUtil::specialchars($lang['self_update']['install_hint']) ?></p>
+      <div class="tl_submit_container">
+        <button type="submit" class="tl_submit"><?= StringUtil::specialchars($this->repair ? $lang['buttons']['repair_module'] : sprintf($lang['buttons']['install_version'], (string) $this->requiredVersion)) ?></button>
+      </div>
+    </form>
+  </div>
+<?php endif; ?>
+<?php if ((array) $this->errors !== []): ?>
+  <p><a href="<?= StringUtil::specialcharsAttribute((string) $this->resetUrl) ?>" class="tl_theme_updater_reset"><?= StringUtil::specialchars($lang['buttons']['reset']) ?></a></p>
+<?php endif; ?>

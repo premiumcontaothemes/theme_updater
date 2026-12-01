@@ -1,0 +1,32 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+?>
+<div class="tl_theme_updater tl_theme_updater_screen_<?= StringUtil::specialcharsAttribute((string) $this->screen) ?>">
+  <div class="tl_theme_updater_bar">
+    <nav class="tl_theme_updater_navigation" aria-label="<?= StringUtil::specialcharsAttribute($lang['navigation']['label']) ?>">
+      <a class="tl_theme_updater_overview" href="<?= StringUtil::specialcharsAttribute((string) $this->overviewUrl) ?>"<?php if ($this->screen === 'ready'): ?> aria-current="page"<?php endif; ?>><?= StringUtil::specialchars($lang['navigation']['overview']) ?></a>
+      <ol class="tl_theme_updater_steps">
+        <?php foreach ((array) $this->steps as $step): ?>
+          <?php $classes = trim(($step['completed'] ? 'is-completed ' : '') . ($step['current'] ? 'is-current' : '')); ?>
+          <li class="<?= StringUtil::specialcharsAttribute($classes) ?>">
+            <?php if ($step['url'] !== ''): ?>
+              <a href="<?= StringUtil::specialcharsAttribute($step['url']) ?>"<?php if ($step['current']): ?> aria-current="step"<?php endif; ?>><?= StringUtil::specialchars($step['label']) ?></a>
+            <?php else: ?>
+              <span<?php if ($step['current']): ?> aria-current="step"<?php endif; ?>><?= StringUtil::specialchars($step['label']) ?></span>
+            <?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ol>
+    </nav>
+    <span class="tl_theme_updater_version"><?= StringUtil::specialchars((string) $this->version) ?></span>
+  </div>
+  <div class="tl_theme_updater_body">
+    <?= $this->messages ?><?php // Contao\Message::generate(): framework markup, texts escaped before adding ?>
+    <?= $this->content ?><?php // rendered screen template, escaped there ?>
+  </div>
+</div>

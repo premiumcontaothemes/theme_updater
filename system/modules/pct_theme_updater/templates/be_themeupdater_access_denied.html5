@@ -1,0 +1,15 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+?>
+<h3><?= StringUtil::specialchars($lang['access_denied']['headline']) ?></h3>
+<p class="tl_info"><?= StringUtil::specialchars($lang['access_denied']['hint']) ?></p>
+<p><a href="https://login.premium-contao-themes.com/" target="_blank" rel="noopener"><?= StringUtil::specialchars($lang['buttons']['customer_area']) ?></a></p>
+<?php foreach ((array) $this->errors as $error): ?>
+  <p class="tl_error"><?= StringUtil::specialchars((string) $error) ?></p>
+<?php endforeach; ?>
+<p><a href="<?= StringUtil::specialcharsAttribute((string) $this->resetUrl) ?>"><?= StringUtil::specialchars($lang['buttons']['reset']) ?></a></p>

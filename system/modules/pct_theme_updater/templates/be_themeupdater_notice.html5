@@ -1,0 +1,13 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+?>
+<div class="tl_theme_updater tl_theme_updater_notice">
+  <h2 class="sub_headline"><?= StringUtil::specialchars((string) $this->headline) ?></h2>
+  <div class="tl_message">
+    <p class="tl_info"><?= StringUtil::specialchars((string) $this->message) ?></p>
+  </div>
+  <p class="tl_theme_updater_version"><?= StringUtil::specialchars((string) $this->version) ?></p>
+</div>

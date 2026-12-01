@@ -1,0 +1,14 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+?>
+<h3><?= StringUtil::specialchars($lang['version_conflict']['headline']) ?></h3>
+<p class="tl_error"><?= StringUtil::specialchars(sprintf($lang['version_conflict']['message'], (string) $this->installed)) ?></p>
+<?php if ((array) $this->allowed !== []): ?>
+  <p class="tl_help"><?= StringUtil::specialchars(sprintf($lang['version_conflict']['allowed'], implode(', ', (array) $this->allowed))) ?></p>
+<?php endif; ?>
+<p><a href="<?= StringUtil::specialcharsAttribute((string) $this->resetUrl) ?>" class="tl_theme_updater_reset"><?= StringUtil::specialchars($lang['buttons']['reset']) ?></a></p>

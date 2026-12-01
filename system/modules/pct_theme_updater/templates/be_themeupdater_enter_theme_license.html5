@@ -1,0 +1,32 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+$values = (array) $this->values;
+$fieldErrors = (array) $this->fieldErrors;
+
+?>
+<h3><?= StringUtil::specialchars($lang['enter_theme_license']['headline']) ?></h3>
+<p class="tl_theme_updater_license_intro"><?= StringUtil::specialchars($lang['enter_theme_license']['intro']) ?></p>
+<form method="post" class="tl_form tl_theme_updater_form tl_theme_updater_license">
+  <input type="hidden" name="FORM_SUBMIT" value="theme_updater_license">
+  <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+  <div class="tl_theme_updater_fields">
+    <?php foreach (['order_number' => ['text', '64', 'off'], 'email' => ['email', '255', 'email']] as $name => [$type, $maxLength, $autocomplete]): ?>
+      <?php $error = isset($fieldErrors[$name]) ? (string) $fieldErrors[$name] : ''; ?>
+      <div class="<?= StringUtil::specialcharsAttribute('tl_theme_updater_field' . ($error !== '' ? ' has-error' : '')) ?>">
+        <label for="<?= StringUtil::specialcharsAttribute('ctrl_' . $name) ?>"><?= StringUtil::specialchars($lang['enter_theme_license'][$name]) ?></label>
+        <input type="<?= StringUtil::specialcharsAttribute($type) ?>" name="<?= StringUtil::specialcharsAttribute($name) ?>" id="<?= StringUtil::specialcharsAttribute('ctrl_' . $name) ?>" class="tl_text" required maxlength="<?= StringUtil::specialcharsAttribute($maxLength) ?>" autocomplete="<?= StringUtil::specialcharsAttribute($autocomplete) ?>" spellcheck="false" value="<?= StringUtil::specialchars((string) ($values[$name] ?? ''), false, true) ?>"<?php if ($error !== ''): ?> aria-invalid="true" aria-describedby="<?= StringUtil::specialcharsAttribute('ctrl_' . $name . '_error') ?>"<?php endif; ?>>
+        <?php if ($error !== ''): ?>
+          <p class="tl_error" id="<?= StringUtil::specialcharsAttribute('ctrl_' . $name . '_error') ?>"><?= StringUtil::specialchars($error) ?></p>
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+  </div>
+  <div class="tl_submit_container">
+    <button type="submit" class="tl_submit"><?= StringUtil::specialchars($lang['buttons']['save_license']) ?></button>
+    <a href="<?= StringUtil::specialcharsAttribute((string) $this->resetUrl) ?>" class="tl_theme_updater_reset"><?= StringUtil::specialchars($lang['buttons']['reset']) ?></a>
+  </div>
+</form>

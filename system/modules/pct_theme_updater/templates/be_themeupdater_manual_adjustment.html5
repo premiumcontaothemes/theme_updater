@@ -1,0 +1,100 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+use PCT\ThemeUpdater\Tasks;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+// Manual tasks (specification 4.8). Category titles, task descriptions and
+// the documentation fragments come from the own update server and may
+// contain HTML (3.1, 3.4, 5.1); they are the only unescaped outputs here.
+
+?>
+<h3><?= StringUtil::specialchars($lang['manual_adjustment']['headline']) ?></h3>
+<?php if ($this->installed): ?>
+  <p class="tl_confirm"><?= StringUtil::specialchars($lang['manual_adjustment']['installed']) ?></p>
+<?php else: ?>
+  <p class="tl_info"><?= StringUtil::specialchars($lang['manual_adjustment']['not_installed']) ?></p>
+<?php endif; ?>
+<?php if ($this->symlinksFailed): ?>
+  <p class="tl_error"><?= StringUtil::specialchars($lang['hint']['symlinks_failed']) ?></p>
+<?php endif; ?>
+<?php if ((array) $this->skippedModules !== []): ?>
+  <p class="tl_info"><?= StringUtil::specialchars($lang['manual_adjustment']['skipped_modules']) ?></p>
+  <ul class="tl_theme_updater_skipped">
+    <?php foreach ((array) $this->skippedModules as $module): ?>
+      <li><?= StringUtil::specialchars((string) $module) ?></li>
+    <?php endforeach; ?>
+  </ul>
+<?php endif; ?>
+<form method="post" class="tl_form tl_theme_updater_form tl_theme_updater_tasks" data-task-form>
+  <input type="hidden" name="FORM_SUBMIT" value="<?= StringUtil::specialcharsAttribute((string) $this->formId) ?>">
+  <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+  <?php if ($this->hasTasks): ?>
+    <p class="tl_help"><?= StringUtil::specialchars(sprintf($lang['manual_adjustment']['intro'], (string) $this->startVersion)) ?></p>
+    <?php foreach ((array) $this->categories as $category): ?>
+      <?php
+        // Single-task categories use their category label; distinct task wording stays in the instructions.
+        $single = count($category['tasks']) === 1;
+        $distinctTitle = $single && !Tasks::isSelfTitledCategory($category);
+      ?>
+      <fieldset class="tl_theme_updater_category<?php if ($single): ?> is-single<?php endif; ?>">
+        <?php if (!$single): ?>
+          <legend><?= $category['title'] ?><?php // manifest category title, HTML allowed (3.1) ?></legend>
+        <?php endif; ?>
+        <?php if ($category['description'] !== ''): ?>
+          <p class="tl_help"><?= StringUtil::specialchars($category['description']) ?></p>
+        <?php endif; ?>
+        <?php foreach ($category['tasks'] as $task): ?>
+          <?php $inputId = 'theme_updater_task_' . (string) preg_replace('/[^A-Za-z0-9_-]/', '_', $task['id']); ?>
+          <?php $hasDetails = $distinctTitle || $task['description'] !== '' || $task['doc'] !== '' || $task['link'] !== ''; ?>
+          <?php $classes = trim('tl_theme_updater_task ' . ($hasDetails ? 'has-details ' : '') . ($task['completed'] ? 'is-completed ' : '') . ($task['mandatory'] ? 'is-mandatory' : '')); ?>
+          <div class="<?= StringUtil::specialcharsAttribute($classes) ?>" data-task-id="<?= StringUtil::specialcharsAttribute($task['id']) ?>">
+            <label class="tl_theme_updater_task_head" for="<?= StringUtil::specialcharsAttribute($inputId) ?>">
+              <input type="checkbox" name="tasks[]" id="<?= StringUtil::specialcharsAttribute($inputId) ?>" class="tl_checkbox" value="<?= StringUtil::specialcharsAttribute($task['id']) ?>"<?php if ($task['completed']): ?> checked<?php endif; ?> data-task-checkbox>
+              <span class="tl_theme_updater_task_title"><?php if ($single): ?><?= Tasks::labelTitle((string) $category['title']) ?><?php // manifest category title, HTML allowed (3.1); interactive elements removed for the label context ?><?php else: ?><?= StringUtil::specialchars($task['title']) ?><?php endif; ?></span>
+              <?php if ($task['mandatory']): ?>
+                <span class="tl_theme_updater_task_mandatory"><?= StringUtil::specialchars($lang['manual_adjustment']['mandatory']) ?></span>
+              <?php endif; ?>
+            </label>
+            <?php if ($task['completedBy'] !== ''): ?>
+              <p class="tl_theme_updater_task_done"><?= StringUtil::specialchars($task['completedBy']) ?></p>
+            <?php endif; ?>
+            <?php if ($hasDetails): ?>
+              <details class="tl_theme_updater_task_details" data-task-details>
+                <summary><?= StringUtil::specialchars($lang['manual_adjustment']['details']) ?></summary>
+                <?php if ($distinctTitle): ?>
+                  <p class="tl_theme_updater_task_subtitle"><?= StringUtil::specialchars($task['title']) ?></p>
+                <?php endif; ?>
+                <?php if ($task['description'] !== ''): ?>
+                  <div class="tl_theme_updater_task_description"><?= $task['description'] ?><?php // manifest text, HTML allowed (3.1) ?></div>
+                <?php endif; ?>
+                <?php if ($task['doc'] !== ''): ?>
+                  <div class="tl_theme_updater_task_doc"><?= $task['doc'] ?><?php // documentation fragment of the own update server (3.4) ?></div>
+                <?php endif; ?>
+                <?php if ($task['link'] !== ''): ?>
+                  <p><a href="<?= StringUtil::specialcharsAttribute($task['link']) ?>" target="_blank" rel="noopener"><?= StringUtil::specialchars($lang['buttons']['open_link']) ?></a></p>
+                <?php endif; ?>
+              </details>
+            <?php endif; ?>
+          </div>
+        <?php endforeach; ?>
+      </fieldset>
+    <?php endforeach; ?>
+  <?php else: ?>
+    <p class="tl_info"><?= StringUtil::specialchars($lang['manual_adjustment']['no_tasks']) ?></p>
+  <?php endif; ?>
+  <div class="tl_theme_updater_finish">
+    <p class="tl_help"><?= StringUtil::specialchars($lang['manual_adjustment']['finish_hint']) ?></p>
+  </div>
+  <div class="tl_submit_container">
+    <?php if ($this->hasTasks): ?>
+      <button type="submit" name="theme_updater_action" value="<?= StringUtil::specialcharsAttribute((string) $this->actionCommit) ?>" class="tl_submit"><?= StringUtil::specialchars($lang['buttons']['save_tasks']) ?></button>
+    <?php endif; ?>
+    <?php if ($this->installed): ?>
+      <button type="submit" name="theme_updater_action" value="<?= StringUtil::specialcharsAttribute((string) $this->actionDone) ?>" class="tl_submit" data-task-done><?= StringUtil::specialchars($lang['buttons']['finish_update']) ?></button>
+    <?php endif; ?>
+  </div>
+</form>
+<p><a href="<?= StringUtil::specialcharsAttribute((string) $this->resetUrl) ?>" class="tl_theme_updater_reset"><?= StringUtil::specialchars($lang['buttons']['reset']) ?></a></p>

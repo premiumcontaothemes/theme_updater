@@ -1,0 +1,826 @@
+/**
+ * Eclipse X theme updater for Contao
+ *
+ * @copyright   Seamedia GmbH
+ * @license     Proprietary. Use only as part of a licensed Eclipse X installation.
+ * @author      Seamedia GmbH
+ * @package     pct_theme_updater
+ *
+ * Only Contao's own colour variables are used (they exist in 5.3 and 5.7 and
+ * switch with html[data-color-scheme="dark"]), so the module follows the
+ * back end theme without a dark block of its own.
+ */
+
+.tl_theme_updater {
+	padding: 24px;
+	border: 1px solid var(--border, #eaeaec);
+	border-radius: 10px;
+	background: var(--content-bg, #fff);
+	color: var(--text, #222);
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+
+.tl_theme_updater .tl_theme_updater_bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 12px;
+	margin: -24px -24px 24px;
+	padding: 16px 24px;
+	border-bottom: 1px solid var(--border, #eaeaec);
+	border-radius: 10px 10px 0 0;
+	background: var(--panel-bg, #f3f3f5);
+}
+
+.tl_theme_updater .tl_theme_updater_version,
+.tl_theme_updater_maintenance .tl_theme_updater_version {
+	color: var(--legend, #6a6a6c);
+	font-size: .75rem;
+	white-space: nowrap;
+}
+
+.tl_theme_updater_bar .tl_theme_updater_version {
+	margin: 12px 0 0 auto;
+}
+
+.tl_theme_updater .tl_theme_updater_version::before,
+.tl_theme_updater_maintenance .tl_theme_updater_version::before {
+	content: "v";
+}
+
+.tl_theme_updater .tl_theme_updater_navigation {
+	display: flex;
+	flex: 1;
+	align-items: flex-start;
+	gap: 12px;
+	min-width: 0;
+	font-size: .8125rem;
+	line-height: 1.4;
+}
+
+.tl_theme_updater .tl_theme_updater_overview {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: 6px;
+	color: var(--text, #222);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tl_theme_updater .tl_theme_updater_overview::after {
+	content: "›";
+	margin-left: 10px;
+	font-size: 1.125rem;
+}
+
+.tl_theme_updater .tl_theme_updater_steps {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: theme-updater-step;
+}
+
+.tl_theme_updater_steps li {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 44px;
+	color: var(--legend, #6a6a6c);
+}
+
+.tl_theme_updater_steps li::before {
+	counter-increment: theme-updater-step;
+	content: counter(theme-updater-step);
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 25px;
+	height: 25px;
+	border: 1px solid var(--form-border, #bbbbbd);
+	border-radius: 50%;
+	font-size: .75rem;
+	font-weight: 600;
+}
+
+.tl_theme_updater_steps li.is-completed::before {
+	border-color: var(--green, #589b0e);
+	box-shadow: inset 0 0 0 1px var(--green, #589b0e);
+	color: var(--text, #222);
+}
+
+.tl_theme_updater_steps li.is-current {
+	color: var(--text, #222);
+	font-weight: 600;
+}
+
+.tl_theme_updater_steps li.is-current::before,
+.tl_theme_updater .tl_theme_updater_overview[aria-current] {
+	background: var(--contao, #f47c00);
+	border-color: var(--contao, #f47c00);
+	color: #222;
+}
+
+.tl_theme_updater_steps li a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--text, #222);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tl_theme_updater_navigation a:hover {
+	text-decoration-thickness: 2px;
+}
+
+.tl_theme_updater :is(a, button, input, summary):focus-visible {
+	outline: 2px solid var(--text, #222);
+	outline-offset: 4px;
+}
+
+/* Etiketten aus Manifest und Aufgaben-Doku (3.1, 3.4): der eigene Server liefert
+   Frontend-Klassen des Themes mit, die es im Back end nicht gibt. Nur innerhalb
+   des Moduls gestalten, und Inline-Marken anders als ganze Blöcke. */
+.tl_theme_updater :is(span, strong, em)[class*="label_"] {
+	display: inline-block;
+	margin: 0 1px;
+	padding: 0 6px;
+	border-radius: 8px;
+	background: var(--gray, #999);
+	color: #fff;
+	font-size: .625rem;
+	font-weight: 600;
+	line-height: 1.7;
+	white-space: nowrap;
+	vertical-align: 1px;
+}
+
+/* Der Kategorietitel trägt seine Marke hinter dem Text */
+.tl_theme_updater_category legend :is(span, strong, em)[class*="label_"],
+.tl_theme_updater_task_title :is(span, strong, em)[class*="label_"] {
+	margin-left: 6px;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+/* Die Modifikatoren tragen dieselbe :is()-Form wie die Grundregel oben:
+   sonst haetten sie mit .tl_theme_updater .label_x nur (0,2,0) gegen deren
+   (0,2,1) und blieben wirkungslos - die Etiketten waeren alle grau. Bloecke
+   (div) fasst keine dieser Regeln an, die behalten ihre Panel-Darstellung. */
+
+/* Ganze Zeilen (Pfadangaben) bleiben Blöcke und werden nicht zur Pille;
+   label_step ist eine Überschrift und bleibt ausgenommen */
+.tl_theme_updater div[class*="label_"]:not(.label_step) {
+	display: block;
+	margin: 6px 0;
+	padding: 5px 9px;
+	border-left: 3px solid var(--contao, #f47c00);
+	border-radius: 0 3px 3px 0;
+	background: var(--panel-bg, #f3f3f5);
+	color: var(--text, #222);
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: .75rem;
+	white-space: normal;
+}
+
+.tl_theme_updater :is(span, strong, em).label_orange {
+	background: var(--contao, #f47c00);
+}
+
+.tl_theme_updater :is(span, strong, em).label_green {
+	background: var(--green, #589b0e);
+}
+
+.tl_theme_updater :is(span, strong, em).label_red {
+	background: var(--red, #c33);
+}
+
+.tl_theme_updater :is(span, strong, em).label_blue {
+	background: var(--blue, #006494);
+}
+
+/* Grau hat im dunklen Design zu wenig Kontrast: Rahmen statt Fläche */
+.tl_theme_updater :is(span, strong, em).label_gray {
+	border: 1px solid var(--form-border, #aaa);
+	background: none;
+	color: var(--text, #222);
+	line-height: 1.5;
+}
+
+/* Bausteine der Aufgaben-Doku (3.4) und der Manifest-Titel (3.1).
+   Vollständige Liste, am gerenderten Markup aller acht Fragmente ermittelt:
+   a, a.screenshot, br, code, div.desc_content, div.info, div.label_step,
+   div.label_orange[.label_small], div.only_needed_info, p, strong,
+   span.label_gray|label_green|label_orange */
+
+.tl_theme_updater_task_doc .desc_content {
+	font-size: .8125rem;
+	line-height: 1.5;
+}
+
+/* Der Server setzt eigene <br>-Ketten zwischen die Blöcke: Abstände nicht verdoppeln */
+.tl_theme_updater_task_doc .desc_content > br {
+	display: none;
+}
+
+.tl_theme_updater_task_doc .desc_content > p {
+	margin: 6px 0;
+}
+
+.tl_theme_updater_task_doc .desc_content > strong {
+	display: block;
+	margin: 9px 0 3px;
+}
+
+.tl_theme_updater_task_doc .desc_content > :first-child {
+	margin-top: 0;
+}
+
+.tl_theme_updater_task_doc .desc_content > :last-child {
+	margin-bottom: 0;
+}
+
+/* Schritt-Überschrift: Gliederung, keine Pfadangabe */
+.tl_theme_updater_task_doc .label_step {
+	margin: 14px 0 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text, #222);
+	font-size: .8125rem;
+}
+
+.tl_theme_updater_task_doc .label_step strong {
+	display: block;
+	margin: 0;
+}
+
+/* Hinweis und Anmerkung: ruhige Kästen statt ungestalteter Fließtext */
+.tl_theme_updater_task_doc .info,
+.tl_theme_updater_task_doc .only_needed_info {
+	margin: 6px 0;
+	padding: 6px 10px;
+	border-radius: 3px;
+	background: var(--panel-bg, #f3f3f5);
+	color: var(--legend, #6a6a6c);
+}
+
+.tl_theme_updater_task_doc .info > p,
+.tl_theme_updater_task_doc .only_needed_info > p {
+	margin: 0;
+}
+
+/* Codeblock: der Server liefert inline <code> mit <br>-Ketten. Als Block
+   darstellen, sonst färbt Contaos Code-Hintergrund nur einzelne Textstücke. */
+.tl_theme_updater_task_doc code {
+	display: block;
+	margin: 6px 0;
+	padding: 9px 12px;
+	border: 1px solid var(--border, #eaeaec);
+	border-radius: 3px;
+	background: var(--code-bg, #f0f0f0);
+	color: var(--text, #222);
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: .75rem;
+	line-height: 1.5;
+	/* Lange Listings sollen die Aufgabenseite nicht erschlagen: eigener Bildlauf */
+	max-height: 260px;
+	overflow: auto;
+	overscroll-behavior: contain;
+	tab-size: 2;
+}
+
+.tl_theme_updater_task_doc code br {
+	display: initial;
+}
+
+/* Verweis auf ein Bild des eigenen Servers */
+.tl_theme_updater_task_doc a.screenshot {
+	display: inline-block;
+	margin: 3px 0;
+}
+
+/* Screen body */
+.tl_theme_updater_body h3 {
+	margin: 0 0 20px;
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+
+.tl_theme_updater_body p {
+	margin: 0 0 12px;
+}
+
+.tl_theme_updater_body p.tl_help {
+	color: var(--legend, #6a6a6c);
+	font-size: .8125rem;
+}
+
+/* .tl_info, .tl_confirm and .tl_error keep Contao's own message styles */
+
+/* Contao's message box above the screen content: same rhythm as the headline below it */
+.tl_theme_updater_body > .tl_message {
+	margin: 0 0 24px;
+}
+
+/* Verweise im Modul sollen wie Verweise aussehen: Contaos Grundstil setzt im
+   Backend keine Linkfarbe, im Fließtext verschwinden sie sonst als schwarzer Text */
+.tl_theme_updater_body a {
+	color: var(--blue, #006494);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.tl_theme_updater_body a:hover {
+	color: var(--contao, #f47c00);
+}
+
+/* Version overview */
+.tl_theme_updater .tl_theme_updater_intro {
+	margin-bottom: 24px;
+}
+
+.tl_theme_updater_intro .tl_theme_updater_eyebrow {
+	margin-bottom: 4px;
+	color: var(--legend, #6a6a6c);
+	font-size: .875rem;
+}
+
+.tl_theme_updater_intro h3 {
+	margin: 0;
+	font-size: 1.75rem;
+}
+
+.tl_theme_updater .tl_theme_updater_versions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+	margin: 0 0 16px;
+}
+
+.tl_theme_updater_versions > div {
+	padding: 20px;
+	border: 1px solid var(--border, #eaeaec);
+	border-radius: 8px;
+	background: var(--panel-bg, #f3f3f5);
+}
+
+.tl_theme_updater_versions dt {
+	color: var(--legend, #6a6a6c);
+	font-size: .875rem;
+}
+
+.tl_theme_updater_versions dd {
+	margin: 6px 0 0;
+	font-size: 2rem;
+	font-weight: 600;
+	line-height: 1.2;
+	font-variant-numeric: tabular-nums;
+}
+
+.tl_theme_updater .tl_theme_updater_release {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	margin-bottom: 24px;
+	color: var(--legend, #6a6a6c);
+	font-size: .8125rem;
+}
+
+.tl_theme_updater_release p {
+	margin: 0;
+}
+
+.tl_theme_updater .tl_theme_updater_file_hint {
+	margin: 24px 0;
+	max-width: 90ch;
+	font-size: .875rem;
+}
+
+/* Summary table (done) */
+.tl_theme_updater_summary {
+	margin: 0 0 18px;
+	border-collapse: collapse;
+}
+
+.tl_theme_updater_summary th,
+.tl_theme_updater_summary td {
+	padding: 6px 18px 6px 0;
+	border-bottom: 1px solid var(--border, #eaeaec);
+	text-align: left;
+	vertical-align: top;
+}
+
+.tl_theme_updater_summary th {
+	color: var(--legend, #6a6a6c);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* Forms */
+.tl_theme_updater_form {
+	margin: 0 0 12px;
+}
+
+.tl_theme_updater_form .tl_submit_container {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 20px;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+/* Order number (4.5): two fields side by side in the same panel as the start form (ready) */
+.tl_theme_updater .tl_theme_updater_license_intro {
+	max-width: 90ch;
+	margin-bottom: 20px;
+}
+
+.tl_theme_updater .tl_theme_updater_license {
+	padding: 20px;
+	border: 1px solid var(--border, #eaeaec);
+	border-radius: 8px;
+	background: var(--panel-bg, #f3f3f5);
+}
+
+.tl_theme_updater_fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px 24px;
+}
+
+.tl_theme_updater_field label {
+	display: block;
+	margin: 0 0 6px;
+	font-size: .875rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.tl_theme_updater_field .tl_text {
+	box-sizing: border-box;
+	width: 100%;
+	height: 42px;
+	margin: 0;
+	padding: 8px 12px;
+	border-radius: 6px;
+	background: var(--content-bg, #fff);
+	font: inherit;
+	font-size: .9375rem;
+}
+
+.tl_theme_updater_field.has-error .tl_text {
+	border-color: var(--red, #c33);
+}
+
+.tl_theme_updater_body .tl_theme_updater_field .tl_error {
+	margin: 6px 0 0;
+	padding: 0;
+	background: none;
+	font-size: .8125rem;
+	line-height: 1.4;
+}
+
+.tl_theme_updater_license .tl_submit_container {
+	align-items: center;
+	gap: 8px 20px;
+	margin-top: 24px;
+}
+
+.tl_theme_updater_license .tl_submit_container .tl_theme_updater_reset {
+	padding: 0;
+}
+
+/* Ist der Startknopf vom Skript verborgen, darf sein Container keinen Platz behalten */
+.tl_theme_updater_progress [data-progress-fallback][hidden] {
+	display: none !important;
+}
+
+.tl_theme_updater .tl_theme_updater_start {
+	margin: 0 0 24px;
+	padding: 20px;
+	border: 1px solid var(--border, #eaeaec);
+	border-radius: 8px;
+	background: var(--panel-bg, #f3f3f5);
+}
+
+.tl_theme_updater_confirm label {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.tl_theme_updater_confirm input {
+	flex: none;
+	margin: 4px 0 0;
+}
+
+.tl_theme_updater_confirm .tl_help {
+	margin: 8px 0 0 26px;
+}
+
+.tl_theme_updater .tl_submit {
+	min-height: 44px;
+	padding: 10px 18px;
+	border-radius: 6px;
+	font: inherit;
+	line-height: 1.4;
+}
+
+.tl_theme_updater_start .tl_submit:not(:disabled),
+.tl_theme_updater_license .tl_submit {
+	border-color: var(--contao, #f47c00);
+	background: var(--contao, #f47c00);
+	color: #222;
+	font-weight: 600;
+}
+
+.tl_theme_updater_start .tl_submit:not(:disabled):hover,
+.tl_theme_updater_license .tl_submit:hover {
+	box-shadow: inset 0 0 0 1px #222;
+}
+
+.tl_theme_updater_start .tl_submit:disabled {
+	border-color: var(--form-border, #bbbbbd);
+	background: var(--content-bg, #fff);
+	color: var(--legend, #6a6a6c);
+	opacity: .7;
+	cursor: not-allowed;
+}
+
+.tl_theme_updater_products {
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.tl_theme_updater_product {
+	margin: 0 0 6px;
+}
+
+.tl_theme_updater_product label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.tl_theme_updater_body a.tl_theme_updater_reset {
+	display: inline-block;
+	padding: 8px 0;
+	color: var(--legend, #6a6a6c);
+	font-size: .8125rem;
+	text-decoration: underline;
+}
+
+.tl_theme_updater_body > p:last-child {
+	margin-bottom: 0;
+}
+
+.tl_theme_updater_skipped {
+	margin: 0 0 12px 18px;
+}
+
+/* Running step (specification 5.2): pulsing bar while the POST is pending */
+.tl_theme_updater_running {
+	position: relative;
+	background-image: none !important;
+	padding-left: 34px !important;
+}
+
+.tl_theme_updater_running::before {
+	content: "";
+	position: absolute;
+	top: 11px;
+	left: 11px;
+	width: 13px;
+	height: 13px;
+	/* Sichtbarer Grundring: sonst wirkt das Standbild wie ein angeschnittener Bogen.
+	   Erst eine einfache Farbe, dann die Aufwertung: Browser ohne color-mix()
+	   behalten den Ring, statt ihn mit der ganzen Kurzschrift zu verlieren. */
+	border: 2px solid var(--border, #eaeaec);
+	border-color: color-mix(in srgb, var(--progress-running, #f47c00) 30%, transparent);
+	border-top-color: var(--progress-running, #f47c00);
+	border-radius: 50%;
+	animation: tl-theme-updater-spin .9s linear infinite;
+}
+
+@keyframes tl-theme-updater-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tl_theme_updater_running::before {
+		animation: none;
+		border-color: var(--progress-running, #f47c00);
+	}
+}
+
+/* Manual tasks (specification 4.8) */
+.tl_theme_updater_category {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.tl_theme_updater_category legend {
+	padding: 16px 0 6px;
+	color: var(--text, #222);
+	font-size: .8125rem;
+	font-weight: 600;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+
+.tl_theme_updater_task {
+	position: relative;
+	padding: 8px 0;
+	border-top: 1px solid var(--border, #eaeaec);
+}
+
+.tl_theme_updater_category:first-of-type .tl_theme_updater_task:first-of-type {
+	border-top: 0;
+}
+
+.tl_theme_updater_task_head {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 10px;
+	min-height: 28px;
+	cursor: pointer;
+}
+
+/* Reserve the header space occupied by the two translated instruction labels. */
+.tl_theme_updater_task.has-details .tl_theme_updater_task_head {
+	margin-right: 11rem;
+}
+
+.tl_theme_updater_task_head input {
+	flex: none;
+	margin: 0;
+}
+
+.tl_theme_updater_task_title {
+	font-weight: 600;
+}
+
+.tl_theme_updater_task_subtitle {
+	color: var(--legend, #6a6a6c);
+	font-weight: 400;
+}
+
+.tl_theme_updater_task.is-completed .tl_theme_updater_task_title {
+	color: var(--green, #589b0e);
+}
+
+.tl_theme_updater_task_mandatory {
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 9px;
+	background: var(--contao, #f47c00);
+	color: #fff;
+	font-size: .6875rem;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.tl_theme_updater_task_done {
+	margin: 0 0 0 23px !important;
+	color: var(--legend, #6a6a6c);
+	font-size: .75rem;
+}
+
+.tl_theme_updater_task_details {
+	min-width: 0;
+	margin: 0 0 0 26px;
+}
+
+.tl_theme_updater_task_details summary {
+	position: absolute;
+	top: 8px;
+	right: 0;
+	width: max-content;
+	max-width: 10rem;
+	cursor: pointer;
+	color: var(--blue, #006494);
+	font-size: .8125rem;
+	padding: 4px 0;
+}
+
+.tl_theme_updater_task_description,
+.tl_theme_updater_task_doc {
+	margin: 6px 0 9px;
+	padding: 2px 0 2px 12px;
+	border-left: 2px solid var(--border, #eaeaec);
+	background: none;
+	font-size: .8125rem;
+}
+
+.tl_theme_updater_task_doc img {
+	max-width: 100%;
+	height: auto;
+}
+
+.tl_theme_updater_finish {
+	margin: 24px 0 0;
+	padding: 20px 0 0;
+	border-top: 1px solid var(--border, #eaeaec);
+}
+
+.tl_theme_updater_finish .tl_help {
+	margin: 6px 0 0;
+}
+
+/* Notice screen of the compatibility hull (unsupported environment, incomplete copy) */
+.tl_theme_updater_notice .tl_message {
+	margin: 12px 0;
+}
+
+/* Maintenance module (specification 4.11), inside Contao's maintenance page */
+.tl_theme_updater_maintenance {
+	margin-top: 18px;
+}
+
+.tl_theme_updater_maintenance .sub_headline .tl_theme_updater_version {
+	margin-left: 6px;
+	font-weight: 400;
+}
+
+@media (max-width: 767px) {
+	.tl_theme_updater {
+		padding: 16px;
+	}
+
+	.tl_theme_updater .tl_theme_updater_bar {
+		margin: -16px -16px 20px;
+		padding: 12px 16px;
+	}
+
+	.tl_theme_updater .tl_theme_updater_navigation {
+		flex-basis: 100%;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.tl_theme_updater .tl_theme_updater_steps {
+		gap: 4px 16px;
+	}
+
+	.tl_theme_updater_bar .tl_theme_updater_version {
+		margin-top: 0;
+	}
+
+	.tl_theme_updater .tl_theme_updater_versions {
+		grid-template-columns: 1fr;
+	}
+
+	.tl_theme_updater_task.has-details .tl_theme_updater_task_head {
+		margin-right: 0;
+	}
+
+	.tl_theme_updater_task_details summary {
+		position: static;
+		max-width: 100%;
+	}
+
+	.tl_theme_updater_fields {
+		grid-template-columns: 1fr;
+	}
+
+	.tl_theme_updater .tl_theme_updater_start,
+	.tl_theme_updater .tl_theme_updater_license,
+	.tl_theme_updater_versions > div {
+		padding: 16px;
+	}
+
+	.tl_theme_updater_steps li {
+		white-space: normal;
+	}
+
+	.tl_theme_updater_summary th,
+	.tl_theme_updater_summary td {
+		display: block;
+		padding-right: 0;
+	}
+
+	.tl_theme_updater_summary th {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+}

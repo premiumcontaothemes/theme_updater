@@ -1,0 +1,46 @@
+{
+    "name": "premium-contao-themes/theme_updater",
+    "type": "contao-module",
+    "description": "1-click theme updater for Eclipse X (Contao 5.3+)",
+    "license": "proprietary",
+    "version": "5.2.0",
+    "authors": [
+        {
+            "name": "Seamedia GmbH",
+            "homepage": "https://premium-contao-themes.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-zip": "*",
+        "contao-community-alliance/composer-plugin": "~2.4 || ~3.0",
+        "contao/core-bundle": "^5.3"
+    },
+    "replace": {
+        "contao-legacy/pct_theme_updater": "self.version"
+    },
+    "autoload": {
+        "classmap": [
+            "system/modules/pct_theme_updater/PCT/"
+        ]
+    },
+    "extra": {
+        "contao": {
+            "sources": {
+                "system/modules/pct_theme_updater": "system/modules/pct_theme_updater"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "composer/package-versions-deprecated": true,
+            "contao-community-alliance/composer-plugin": false,
+            "contao-components/installer": true,
+            "php-http/discovery": true,
+            "symfony/runtime": false
+        }
+    }
+}

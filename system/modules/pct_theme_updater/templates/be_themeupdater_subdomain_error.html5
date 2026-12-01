@@ -1,0 +1,12 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+?>
+<h3><?= StringUtil::specialchars($lang['subdomain']['headline']) ?></h3>
+<p class="tl_error"><?= StringUtil::specialchars(sprintf($lang['subdomain']['message'], (string) $this->host)) ?></p>
+<p class="tl_help"><?= StringUtil::specialchars($lang['subdomain']['hint']) ?></p>
+<p><a href="<?= StringUtil::specialcharsAttribute((string) $this->resetUrl) ?>"><?= StringUtil::specialchars($lang['buttons']['reset']) ?></a></p>

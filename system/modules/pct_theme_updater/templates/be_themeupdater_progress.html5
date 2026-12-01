@@ -1,0 +1,29 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+// One installation step: the form posts automatically through backend.js
+// (specification 5.2). The button is the fallback for a page whose script never
+// ran (disabled, blocked or not reachable): it submits the step as a plain POST,
+// and backend.js hides it once the script has taken over.
+
+?>
+<h3><?= StringUtil::specialchars((string) $this->stepLabel) ?></h3>
+<div class="tl_theme_updater_progress" data-theme-updater-progress data-message-network="<?= StringUtil::specialcharsAttribute($lang['progress']['network_error']) ?>" data-message-http="<?= StringUtil::specialcharsAttribute($lang['progress']['http_error']) ?>" data-message-error="<?= StringUtil::specialcharsAttribute($lang['progress']['error_link']) ?>">
+  <p class="tl_info tl_theme_updater_running" data-progress-status hidden><?= StringUtil::specialchars(sprintf($lang['progress']['running'], (string) $this->stepLabel)) ?></p>
+  <p class="tl_error" data-progress-error hidden></p>
+  <form method="post" action="<?= StringUtil::specialcharsAttribute((string) $this->formUrl) ?>" class="tl_form tl_theme_updater_form" data-ajax-url="<?= StringUtil::specialcharsAttribute((string) $this->ajaxUrl) ?>" data-error-url="<?= StringUtil::specialcharsAttribute((string) $this->errorUrl) ?>" data-auto-run>
+    <input type="hidden" name="FORM_SUBMIT" value="<?= StringUtil::specialcharsAttribute((string) $this->stepForm) ?>">
+    <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+    <div data-progress-fallback>
+      <p class="tl_help"><?= StringUtil::specialchars($lang['progress']['manual_start']) ?></p>
+      <div class="tl_submit_container">
+        <button type="submit" class="tl_submit"><?= StringUtil::specialchars(sprintf($lang['buttons']['run_step'], (string) $this->stepLabel)) ?></button>
+      </div>
+    </div>
+  </form>
+  <p class="tl_help"><?= StringUtil::specialchars($lang['progress']['wait_hint']) ?></p>
+</div>

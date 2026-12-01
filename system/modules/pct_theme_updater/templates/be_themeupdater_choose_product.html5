@@ -1,0 +1,25 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+?>
+<h3><?= StringUtil::specialchars($lang['choose_product']['headline']) ?></h3>
+<p><?= StringUtil::specialchars($lang['choose_product']['intro']) ?></p>
+<form method="post" class="tl_form tl_theme_updater_form">
+  <input type="hidden" name="FORM_SUBMIT" value="theme_updater_product">
+  <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+  <fieldset class="tl_theme_updater_products">
+    <?php foreach ((array) $this->products as $index => $product): ?>
+      <label class="tl_theme_updater_product">
+        <input type="radio" name="product" value="<?= StringUtil::specialcharsAttribute($product['value']) ?>"<?php if ($index === 0): ?> checked<?php endif; ?>>
+        <?= StringUtil::specialchars($product['name']) ?>
+      </label>
+    <?php endforeach; ?>
+  </fieldset>
+  <div class="tl_submit_container">
+    <button type="submit" class="tl_submit"><?= StringUtil::specialchars($lang['buttons']['choose_product']) ?></button>
+  </div>
+</form>

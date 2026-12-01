@@ -1,0 +1,58 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+?>
+<header class="tl_theme_updater_intro">
+  <p class="tl_theme_updater_eyebrow"><?= StringUtil::specialchars($lang['ready']['headline']) ?></p>
+  <h3><?= StringUtil::specialchars((string) $this->themeLabel) ?></h3>
+</header>
+<dl class="tl_theme_updater_versions">
+  <div>
+    <dt><?= StringUtil::specialchars($lang['ready']['installed']) ?></dt>
+    <dd><?= StringUtil::specialchars((string) $this->installedVersion) ?></dd>
+  </div>
+  <?php if ($this->hasManifestEntry): ?>
+    <div>
+      <dt><?= StringUtil::specialchars($lang['ready']['available']) ?></dt>
+      <dd><?= StringUtil::specialchars((string) $this->availableVersion) ?></dd>
+    </div>
+  <?php endif; ?>
+</dl>
+<?php if ($this->hasManifestEntry): ?>
+  <div class="tl_theme_updater_release">
+    <?php if ($this->releaseDate !== ''): ?>
+      <p><?= StringUtil::specialchars($lang['ready']['release']) ?>: <?= StringUtil::specialchars((string) $this->releaseDate) ?></p>
+    <?php endif; ?>
+    <?php if ($this->changelogUrl !== ''): ?>
+      <p><a href="<?= StringUtil::specialcharsAttribute($this->changelogUrl) ?>" target="_blank" rel="noopener"><?= StringUtil::specialchars($lang['buttons']['open_changelog']) ?></a></p>
+    <?php endif; ?>
+  </div>
+<?php endif; ?>
+<?php if ($this->upToDate): ?>
+  <p class="tl_info"><?= StringUtil::specialchars($lang['ready']['up_to_date']) ?></p>
+<?php endif; ?>
+<?php if ($this->registrationMismatch): ?>
+  <p class="tl_info"><?= StringUtil::specialchars($lang['hint']['registration']) ?> <a href="https://login.premium-contao-themes.com/" target="_blank" rel="noopener"><?= StringUtil::specialchars($lang['buttons']['customer_area']) ?></a></p>
+<?php endif; ?>
+<p class="tl_theme_updater_file_hint"><?= StringUtil::specialchars($lang['ready']['customer_files']) ?></p>
+<?php if ($this->canStart): ?>
+  <form method="post" class="tl_form tl_theme_updater_form tl_theme_updater_start" data-clear-task-storage>
+    <input type="hidden" name="FORM_SUBMIT" value="theme_updater_ready">
+    <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+    <div class="tl_theme_updater_confirm">
+      <label for="theme_updater_backup">
+        <input type="checkbox" id="theme_updater_backup" name="backup_confirmed" value="1" class="tl_checkbox" data-enables="theme_updater_start" aria-describedby="theme_updater_backup_hint">
+        <?= StringUtil::specialchars($lang['ready']['backup_confirm']) ?>
+      </label>
+      <p class="tl_help" id="theme_updater_backup_hint"><?= StringUtil::specialchars($lang['ready']['backup_hint']) ?></p>
+    </div>
+    <div class="tl_submit_container">
+      <button type="submit" class="tl_submit" id="theme_updater_start"><?= StringUtil::specialchars($lang['buttons']['start_update']) ?></button>
+    </div>
+  </form>
+<?php endif; ?>
+<p><a href="<?= StringUtil::specialcharsAttribute((string) $this->resetUrl) ?>" class="tl_theme_updater_reset"><?= StringUtil::specialchars($lang['buttons']['reset']) ?></a></p>

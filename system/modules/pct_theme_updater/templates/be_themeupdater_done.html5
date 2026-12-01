@@ -1,0 +1,53 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+?>
+<h3><?= StringUtil::specialchars($lang['done']['headline']) ?></h3>
+<?php if (!$this->hasManifestEntry): ?>
+  <p class="tl_error"><?= StringUtil::specialchars($lang['done']['no_manifest_entry']) ?></p>
+<?php else: ?>
+  <p class="tl_confirm"><?= StringUtil::specialchars($lang['done']['completed']) ?></p>
+  <table class="tl_theme_updater_summary">
+    <tr>
+      <th><?= StringUtil::specialchars($lang['ready']['theme']) ?></th>
+      <td><?= StringUtil::specialchars((string) $this->themeLabel) ?></td>
+    </tr>
+    <tr>
+      <th><?= StringUtil::specialchars($lang['ready']['installed']) ?></th>
+      <td><?= StringUtil::specialchars((string) $this->installedVersion) ?></td>
+    </tr>
+    <tr>
+      <th><?= StringUtil::specialchars($lang['ready']['available']) ?></th>
+      <td><?= StringUtil::specialchars((string) $this->availableVersion) ?></td>
+    </tr>
+    <tr>
+      <th><?= StringUtil::specialchars($lang['ready']['release']) ?></th>
+      <td><?= StringUtil::specialchars((string) $this->releaseDate) ?></td>
+    </tr>
+    <?php if ($this->changelogUrl !== ''): ?>
+      <tr>
+        <th><?= StringUtil::specialchars($lang['ready']['changelog']) ?></th>
+        <td><a href="<?= StringUtil::specialcharsAttribute($this->changelogUrl) ?>" target="_blank" rel="noopener"><?= StringUtil::specialchars($lang['buttons']['open_changelog']) ?></a></td>
+      </tr>
+    <?php endif; ?>
+  </table>
+  <?php if ($this->upToDate): ?>
+    <p class="tl_info"><?= StringUtil::specialchars($lang['ready']['up_to_date']) ?></p>
+  <?php endif; ?>
+<?php endif; ?>
+<?php if ($this->symlinksFailed): ?>
+  <p class="tl_error"><?= StringUtil::specialchars($lang['hint']['symlinks_failed']) ?></p>
+<?php endif; ?>
+<?php if ((array) $this->skippedModules !== []): ?>
+  <p class="tl_info"><?= StringUtil::specialchars($lang['manual_adjustment']['skipped_modules']) ?></p>
+  <ul class="tl_theme_updater_skipped">
+    <?php foreach ((array) $this->skippedModules as $module): ?>
+      <li><?= StringUtil::specialchars((string) $module) ?></li>
+    <?php endforeach; ?>
+  </ul>
+<?php endif; ?>
+<p><a href="<?= StringUtil::specialcharsAttribute((string) $this->moduleUrl) ?>"><?= StringUtil::specialchars($lang['buttons']['back_to_module']) ?></a></p>

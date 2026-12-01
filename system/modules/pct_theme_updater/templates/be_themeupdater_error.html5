@@ -1,0 +1,22 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER'];
+
+?>
+<h3><?= StringUtil::specialchars($lang['error']['headline']) ?></h3>
+<?php if ((array) $this->errors === []): ?>
+  <p class="tl_error"><?= StringUtil::specialchars($lang['error']['unknown']) ?></p>
+<?php endif; ?>
+<?php foreach ((array) $this->errors as $error): ?>
+  <p class="tl_error"><?= StringUtil::specialchars((string) $error) ?></p>
+<?php endforeach; ?>
+<p>
+  <?php if ($this->showLog): ?>
+    <a href="<?= StringUtil::specialcharsAttribute((string) $this->logUrl) ?>"><?= StringUtil::specialchars($lang['buttons']['show_log']) ?></a> ·
+  <?php endif; ?>
+  <a href="<?= StringUtil::specialcharsAttribute((string) $this->settingsUrl) ?>"><?= StringUtil::specialchars($lang['buttons']['settings']) ?></a> ·
+  <a href="<?= StringUtil::specialcharsAttribute((string) $this->resetUrl) ?>"><?= StringUtil::specialchars($lang['buttons']['reset']) ?></a>
+</p>

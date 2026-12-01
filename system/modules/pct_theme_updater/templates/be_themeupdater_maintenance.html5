@@ -1,0 +1,51 @@
+<?php /* @copyright Seamedia GmbH · @license Proprietary. Use only as part of a licensed Eclipse X installation. */ ?>
+<?php
+
+use Contao\StringUtil;
+
+$lang = $GLOBALS['TL_LANG']['PCT_THEME_UPDATER']['maintenance'];
+
+// Maintenance jobs (specification 4.11), rendered inside Contao's system
+// maintenance page; markup follows the other maintenance modules.
+
+?>
+<div id="tl_theme_updater_maintenance" class="tl_theme_updater_maintenance maintenance_inactive">
+  <h2 class="sub_headline"><?= StringUtil::specialchars($lang['headline']) ?> <span class="tl_theme_updater_version"><?= StringUtil::specialchars((string) $this->version) ?></span></h2>
+  <?php if ($this->message): ?>
+    <div class="tl_message">
+      <?= $this->message ?><?php // Contao\Message::generateUnwrapped(): framework markup, texts escaped before adding ?>
+    </div>
+  <?php endif; ?>
+  <form class="tl_form" method="post">
+    <div class="tl_formbody_edit">
+      <input type="hidden" name="FORM_SUBMIT" value="<?= StringUtil::specialcharsAttribute((string) $this->formId) ?>">
+      <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+      <div class="tl_tbox">
+        <p class="tl_help"><?= StringUtil::specialchars($lang['intro']) ?></p>
+        <fieldset class="tl_checkbox_container">
+          <table class="with-border with-padding">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="theme_updater_jobs_all" class="tl_checkbox" onclick="var all = this.checked; this.closest('table').querySelectorAll('tbody input[type=checkbox]').forEach(function (box) { box.checked = all; })"></th><?php // plain DOM: works on 5.3 (MooTools back end) and 5.7 (Stimulus) alike ?>
+                <th><?= StringUtil::specialchars($lang['job']) ?></th>
+                <th><?= StringUtil::specialchars($lang['description']) ?></th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ((array) $this->jobs as $job): ?>
+                <tr class="hover-row toggle_select">
+                  <td><input type="checkbox" name="jobs[]" id="theme_updater_job_<?= StringUtil::specialcharsAttribute($job['id']) ?>" class="tl_checkbox" value="<?= StringUtil::specialcharsAttribute($job['id']) ?>"></td>
+                  <td class="nw"><label for="theme_updater_job_<?= StringUtil::specialcharsAttribute($job['id']) ?>"><?= StringUtil::specialchars($job['title']) ?></label></td>
+                  <td><?= StringUtil::specialchars($job['description']) ?></td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </fieldset>
+      </div>
+    </div>
+    <div class="tl_submit_container">
+      <button type="submit" class="tl_submit"><?= StringUtil::specialchars($lang['run']) ?></button>
+    </div>
+  </form>
+</div>

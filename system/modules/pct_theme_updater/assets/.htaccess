@@ -1,0 +1,10 @@
+# The back end loads backend.js, backend.css and the icons from here: Contao
+# links a module folder into the public directory only when its .htaccess
+# grants access (contao:symlinks)
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Allow from all
+</IfModule>
+<IfModule mod_authz_core.c>
+  Require all granted
+</IfModule>
